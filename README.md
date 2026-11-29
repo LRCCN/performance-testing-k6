@@ -51,6 +51,7 @@ K6_WEB_DASHBOARD=true K6_WEB_DASHBOARD_EXPORT=relatorio.html k6 run tests/carga.
 ```
 config/      URL da API, credenciais, SLO e geração de thresholds
 data/        massa de dados em JSON
+docs/        imagens usadas neste README
 helpers/     geração de dados, parâmetros das requisições e preparação do ambiente
 metrics/     métricas customizadas
 services/    uma função por requisição, separadas por recurso, com os checks
@@ -203,3 +204,19 @@ Cerca de 53 requisições por segundo em média, com picos acima de 200. As faix
 4. **GET /orders (erros graduais):** começa a falhar acima de 30 req/s e piora conforme a carga aumenta.
 
 Para comparação, `GET /products/:id` e `POST /cart/items` ficaram abaixo de 5 ms (p95) e sem erros em todas as faixas, o que indica que a degradação é específica desses quatro endpoints e não da máquina que executou o teste.
+
+### Dashboard do k6
+
+Imagens do relatório HTML de uma execução do `gargalos.js` (outra execução, então os números podem diferir um pouco da tabela). Os gráficos somam todos os endpoints e usam intervalos de 5 s (`K6_WEB_DASHBOARD_PERIOD=5s`), por isso os picos aparecem suavizados.
+
+![Visão geral: taxa de requisições, p95 e falhas ao longo do teste](docs/visao-geral.png)
+
+A cada patamar a taxa de requisições sobe e o p95 acompanha em degraus: cerca de 200 ms por volta de 50 req/s, 2 s por volta de 80 req/s e 2,5 s acima de 100 req/s.
+
+![Duração das requisições e taxa de falhas](docs/latencia-erros.png)
+
+A média fica bem abaixo dos percentis altos porque só parte dos endpoints é lenta. A taxa geral de falhas, causada por `POST /orders` e `GET /orders`, vai de menos de 10% para cerca de 25%.
+
+![Usuários virtuais alocados e requisições por segundo](docs/vus.png)
+
+Comportamento do modelo aberto: quando as respostas ficam lentas, o k6 aloca mais VUs para manter a taxa de chegada.
