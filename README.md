@@ -2,7 +2,7 @@
 
 Trabalho da disciplina de testes de performance. Os testes rodam contra a API [ecommerce_performance_lab_api](https://github.com/tiagotaq/ecommerce_performance_lab_api).
 
-SLO considerado: latência de até 400 ms (p95) e menos de 1% de erros.
+SLO considerado (enunciado): latência média de até 400 ms e até 1% de erros. Os thresholds validam também o p95 de 400 ms, que é mais rigoroso.
 
 ## Pré-requisitos
 
@@ -34,7 +34,7 @@ Os dois testes terminam com thresholds reprovados. Isso é esperado, porque a AP
 
 A API guarda os dados em memória, então vale reiniciá-la entre uma execução e outra para partir sempre do mesmo estado.
 
-Para gerar o relatório HTML do k6 (PowerShell):
+Uma execução do `gargalos.js` já está salva em [evidencias/relatorio-gargalos.html](evidencias/relatorio-gargalos.html). Para gerar o relatório HTML do k6 (PowerShell):
 
 ```powershell
 $env:K6_WEB_DASHBOARD="true"; $env:K6_WEB_DASHBOARD_EXPORT="relatorio.html"; k6 run tests/carga.js
@@ -51,7 +51,8 @@ K6_WEB_DASHBOARD=true K6_WEB_DASHBOARD_EXPORT=relatorio.html k6 run tests/carga.
 ```
 config/      URL da API, credenciais, SLO e geração de thresholds
 data/        massa de dados em JSON
-docs/        imagens usadas neste README
+docs/        evidencias.md (endpoints fora do SLO) e imagens usadas neste README
+evidencias/  relatório HTML do dashboard, saída e resumo (JSON) das execuções
 helpers/     geração de dados, parâmetros das requisições e preparação do ambiente
 metrics/     métricas customizadas
 services/    uma função por requisição, separadas por recurso, com os checks
@@ -86,7 +87,7 @@ Ficam junto de cada requisição, nos arquivos da pasta [services/](services/). 
 
 ### Thresholds
 
-A função `thresholdsPorEndpoint` em [config/config.js](config/config.js) cria, para cada endpoint, um limite de latência (`p(95)<=400`) e um de erro (`rate<0.01`). Assim o resultado mostra exatamente qual endpoint reprovou.
+A função `thresholdsPorEndpoint` em [config/config.js](config/config.js) cria, para cada endpoint, dois limites de latência (`avg<=400` e `p(95)<=400`) e um de erro (`rate<0.01`). Assim o resultado mostra exatamente qual endpoint reprovou.
 
 Em [tests/carga.js](tests/carga.js) também há thresholds para `checks` (mais de 95% de sucesso), para a métrica customizada `taxa_falha_pedidos` e para `dropped_iterations`, que indica se o k6 não conseguiu manter a taxa pedida no modelo aberto.
 
@@ -165,6 +166,8 @@ O código foi dividido por responsabilidade (ver [Estrutura](#estrutura)). Os ar
 
 ## Resultados
 
+A documentação completa dos endpoints fora do SLO (request, trecho do teste, métricas e causa) está em [docs/evidencias.md](docs/evidencias.md).
+
 Execução local, com a API e o k6 na mesma máquina, usando os valores padrão.
 
 ### Teste de carga (carga.js)
@@ -207,7 +210,7 @@ Para comparação, `GET /products/:id` e `POST /cart/items` ficaram abaixo de 5 
 
 ### Dashboard do k6
 
-Imagens do relatório HTML de uma execução do `gargalos.js` (outra execução, então os números podem diferir um pouco da tabela). Os gráficos somam todos os endpoints e usam intervalos de 5 s (`K6_WEB_DASHBOARD_PERIOD=5s`), por isso os picos aparecem suavizados.
+Imagens do relatório HTML da execução do `gargalos.js` salva em [evidencias/relatorio-gargalos.html](evidencias/relatorio-gargalos.html). A tabela acima vem de outra execução, então os números podem diferir um pouco. Os gráficos somam todos os endpoints e usam intervalos de 5 s (`K6_WEB_DASHBOARD_PERIOD=5s`), por isso os picos aparecem suavizados.
 
 ![Visão geral: taxa de requisições, p95 e falhas ao longo do teste](docs/visao-geral.png)
 
@@ -215,7 +218,7 @@ A cada patamar a taxa de requisições sobe e o p95 acompanha em degraus: cerca 
 
 ![Duração das requisições e taxa de falhas](docs/latencia-erros.png)
 
-A média fica bem abaixo dos percentis altos porque só parte dos endpoints é lenta. A taxa geral de falhas, causada por `POST /orders` e `GET /orders`, vai de menos de 10% para cerca de 25%.
+A média fica bem abaixo dos percentis altos porque só parte dos endpoints é lenta. A taxa geral de falhas, causada por `POST /orders` e `GET /orders`, vai de cerca de 3% para perto de 27%.
 
 ![Usuários virtuais alocados e requisições por segundo](docs/vus.png)
 

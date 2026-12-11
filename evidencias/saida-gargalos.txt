@@ -1,0 +1,117 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+     execution: local
+        script: tests/gargalos.js
+ web dashboard: http://127.0.0.1:5665
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 300 max VUs, 4m0s max duration (incl. graceful stop):
+              * gargalos: Up to 20.00 iterations/s for 3m30s over 11 stages (maxVUs: 50-300, gracefulStop: 30s)
+
+  █ THRESHOLDS 
+
+    http_req_duration{name:GET /orders}
+    ✓ 'avg<=400' avg=59.72ms
+    ✓ 'p(95)<=400' p(95)=63.77ms
+
+    http_req_duration{name:GET /products}
+    ✗ 'avg<=400' avg=975.3ms
+    ✗ 'p(95)<=400' p(95)=2.5s
+
+    http_req_duration{name:GET /products/:id}
+    ✓ 'avg<=400' avg=851.11µs
+    ✓ 'p(95)<=400' p(95)=2.04ms
+
+    http_req_duration{name:GET /search/products}
+    ✗ 'avg<=400' avg=1.36s
+    ✗ 'p(95)<=400' p(95)=2.01s
+
+    http_req_duration{name:POST /cart/items}
+    ✓ 'avg<=400' avg=790.5µs
+    ✓ 'p(95)<=400' p(95)=1.89ms
+
+    http_req_duration{name:POST /orders}
+    ✓ 'avg<=400' avg=58.6ms
+    ✓ 'p(95)<=400' p(95)=62.06ms
+
+    http_req_failed{name:GET /orders}
+    ✗ 'rate<0.01' rate=37.16%
+
+    http_req_failed{name:GET /products}
+    ✓ 'rate<0.01' rate=0.00%
+
+    http_req_failed{name:GET /products/:id}
+    ✓ 'rate<0.01' rate=0.00%
+
+    http_req_failed{name:GET /search/products}
+    ✓ 'rate<0.01' rate=0.00%
+
+    http_req_failed{name:POST /cart/items}
+    ✓ 'rate<0.01' rate=0.00%
+
+    http_req_failed{name:POST /orders}
+    ✗ 'rate<0.01' rate=88.22%
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 16954  80.324012/s
+    checks_succeeded...: 86.36% 14643 out of 16954
+    checks_failed......: 13.63% 2311 out of 16954
+
+    ✓ login: status 200
+    ✓ login: retornou token
+    ✓ produto: status 201
+    ✓ cadastro: status 201
+    ✓ cadastro: retornou o e-mail enviado
+    ✓ listagem: status 200
+    ✓ listagem: retornou produtos
+    ✓ busca: status 200
+    ✓ busca: encontrou resultados
+    ✓ detalhe: status 200
+    ✓ detalhe: produto correto
+    ✓ carrinho: item adicionado
+    ✗ pedido: status 201
+      ↳  11% — ✓ 217 / ✗ 1626
+    ✗ lista de pedidos: status 200
+      ↳  62% — ✓ 1158 / ✗ 685
+
+    CUSTOM
+    pedidos_criados...................: 217    1.028094/s
+    produtos_encontrados_busca........: avg=550.189908 min=500      med=500      max=1000    p(90)=900     p(95)=1000   
+    taxa_falha_pedidos................: 88.22% 1626 out of 1843
+
+    HTTP
+    http_req_duration.................: avg=403.42ms   min=0s       med=59.47ms  max=2.52s   p(90)=2s      p(95)=2.01s  
+      { expected_response:true }......: avg=492.6ms    min=0s       med=59.76ms  max=2.52s   p(90)=2s      p(95)=2.01s  
+      { name:GET /orders }............: avg=59.72ms    min=48.41ms  med=61.36ms  max=81.1ms  p(90)=63.18ms p(95)=63.77ms
+      { name:GET /products }..........: avg=975.3ms    min=50.03ms  med=803.2ms  max=2.52s   p(90)=2.5s    p(95)=2.5s   
+      { name:GET /products/:id }......: avg=851.11µs   min=0s       med=537.29µs max=22.87ms p(90)=1.6ms   p(95)=2.04ms 
+      { name:GET /search/products }...: avg=1.36s      min=50.23ms  med=2s       max=2.03s   p(90)=2.01s   p(95)=2.01s  
+      { name:POST /cart/items }.......: avg=790.5µs    min=0s       med=547.2µs  max=19.67ms p(90)=1.3ms   p(95)=1.89ms 
+      { name:POST /orders }...........: avg=58.6ms     min=48.74ms  med=59.15ms  max=79.96ms p(90)=61.18ms p(95)=62.06ms
+    http_req_failed...................: 20.55% 2311 out of 11243
+      { name:GET /orders }............: 37.16% 685 out of 1843
+      { name:GET /products }..........: 0.00%  0 out of 1843
+      { name:GET /products/:id }......: 0.00%  0 out of 1843
+      { name:GET /search/products }...: 0.00%  0 out of 1843
+      { name:POST /cart/items }.......: 0.00%  0 out of 1843
+      { name:POST /orders }...........: 88.22% 1626 out of 1843
+    http_reqs.........................: 11243  53.266655/s
+
+    EXECUTION
+    dropped_iterations................: 41     0.194248/s
+    iteration_duration................: avg=2.46s      min=236.11ms med=2.92s    max=4.67s   p(90)=4.62s   p(95)=4.63s  
+    iterations........................: 1843   8.731695/s
+    vus...............................: 1      min=0             max=88
+    vus_max...........................: 91     min=50            max=91
+
+    NETWORK
+    data_received.....................: 10 MB  49 kB/s
+    data_sent.........................: 2.4 MB 12 kB/s
+
+time="2026-12-11T09:58:47-04:00" level=error msg="thresholds on metrics 'http_req_duration{name:GET /products}, http_req_duration{name:GET /search/products}, http_req_failed{name:GET /orders}, http_req_failed{name:POST /orders}' have been crossed"

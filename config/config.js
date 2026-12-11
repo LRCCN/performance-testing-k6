@@ -11,7 +11,7 @@ export function thresholdsPorEndpoint(endpoints) {
     const thresholds = {};
 
     for (const nome of endpoints) {
-        thresholds[`http_req_duration{name:${nome}}`] = [`p(95)<=${SLO_LATENCIA}`];
+        thresholds[`http_req_duration{name:${nome}}`] = [`avg<=${SLO_LATENCIA}`, `p(95)<=${SLO_LATENCIA}`];
         thresholds[`http_req_failed{name:${nome}}`] = ['rate<0.01'];
     }
 
