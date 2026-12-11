@@ -172,20 +172,20 @@ Execução local, com a API e o k6 na mesma máquina, usando os valores padrão.
 
 ### Teste de carga (carga.js)
 
-Cerca de 18 requisições por segundo e 2.320 requisições no total. As taxas de erro variam um pouco entre execuções, porque a API sorteia as falhas.
+Cerca de 17 requisições por segundo e 2.320 requisições no total. Os valores vêm de [evidencias/saida-carga.txt](evidencias/saida-carga.txt). As taxas de erro variam um pouco entre execuções, porque a API sorteia as falhas.
 
-| Endpoint | p95 | Erros |
-|---|---|---|
-| POST /auth/register | 21 ms | 0% |
-| POST /auth/login | 20 ms | 0% |
-| GET /products | 66 ms | 0% |
-| GET /products/:id | 1 ms | 0% |
-| GET /search/products | 67 ms | 0% |
-| POST /cart/items | 2 ms | 0% |
-| GET /cart | 3 ms | 0% |
-| **POST /orders** | 66 ms | **85,00%** |
-| GET /orders | 65 ms | 0% |
-| GET /orders/:id | 1 ms | 0% |
+| Endpoint | Média | p95 | Erros |
+|---|---|---|---|
+| POST /auth/register | 19,5 ms | 22 ms | 0% |
+| POST /auth/login | 19,1 ms | 22 ms | 0% |
+| GET /products | 57,7 ms | 66 ms | 0% |
+| GET /products/:id | 0,5 ms | 1,5 ms | 0% |
+| GET /search/products | 59,6 ms | 67 ms | 0% |
+| POST /cart/items | 1,1 ms | 1,7 ms | 0% |
+| GET /cart | 0,8 ms | 1,1 ms | 0% |
+| **POST /orders** | 57,2 ms | 65 ms | **85,00%** |
+| GET /orders | 58,3 ms | 65 ms | 0% |
+| GET /orders/:id | 0,7 ms | 0,9 ms | 0% |
 
 Mesmo com carga baixa, a criação de pedidos já não atende ao esperado: apenas 9 de 60 pedidos foram criados.
 
